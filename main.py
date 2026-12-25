@@ -2,14 +2,13 @@ import time
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from config import CAMERA_IDS, camera_names, MAX_WORKERS, TARGET_FPS
-from redis_manager import clear_redis_data
 from camera_operations import grab_and_store_frame
 from image_processing import update_composite_images
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 def main():
-    clear_redis_data(CAMERA_IDS, camera_names)
+    # Keep the bounded hourly buffers and pending work through restarts.
 
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         last_composite_update = time.time()

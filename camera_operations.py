@@ -12,8 +12,14 @@ def get_camera_url(camera_id):
         return f"{BASE_URL}{camera_id}"
 
 def grab_frame(camera_url):
-    cap = cv2.VideoCapture(camera_url, cv2.CAP_FFMPEG)
+    # FFmpeg serializes opens. Bound each failed attempt so offline feeds
+    # cannot consume the entire capture interval for healthy cameras.
+    cap = cv2.VideoCapture(camera_url, cv2.CAP_FFMPEG, [
+        cv2.CAP_PROP_OPEN_TIMEOUT_MSEC, 4500,
+        cv2.CAP_PROP_READ_TIMEOUT_MSEC, 5000,
+    ])
     if not cap.isOpened():
+        cap.release()
         return None
     
     ret, frame = cap.read()
